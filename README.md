@@ -6,9 +6,10 @@ This is inspired by `papis-qa` but built to work locally and avoid LanceDB.
 
 ## Features
 
-- **`papis ai index`** — extract text from all PDFs, chunk, embed, and save an index
+- **`papis ai index`** — extract text from all PDFs, chunk, embed, and save an index (incremental by default; use `--rebuild` for a full rebuild)
 - **`papis ai search "query"`** — semantic search with ranked chunks
 - **`papis ai ask "question"`** — retrieve relevant chunks and answer via Groq (if `GROQ_API_KEY` is set)
+- **`papis-add-index`** — convenience wrapper to `papis add` a paper and update the index in one step
 - Cloud-sync ready: put `library/` and `data/papis-ai/` in Dropbox/Nextcloud/Syncthing
 
 ## Directory Layout
@@ -16,6 +17,7 @@ This is inspired by `papis-qa` but built to work locally and avoid LanceDB.
 ```
 .
 ├── bin/                   # Convenience wrappers
+│   ├── papis-add-index    # Add a paper and index in one step
 │   ├── papis-ai-index
 │   ├── papis-ai-search
 │   └── papis-ai-ask
@@ -32,7 +34,10 @@ This is inspired by `papis-qa` but built to work locally and avoid LanceDB.
 ```bash
 cd /Users/arvind/papis-lancedb
 
-# Add a paper
+# Add and index a paper in one step
+./bin/papis-add-index --from arxiv 2509.02547v4 --batch
+
+# Or add a local PDF manually
 ./venv/bin/papis -c papis.config add /path/to/paper.pdf -s title "Paper Title" -s author "Author Name" -s year 2026 --batch
 
 # Index with OpenAI embeddings (requires OPENAI_API_KEY)
@@ -83,6 +88,6 @@ On each machine, point `PAPIS_LIBRARY` and `PAPIS_AI_INDEX_DIR` to the synced fo
 
 ## Notes
 
-- Re-indexing is currently a full rebuild.
+- Indexing is incremental by default; only new or changed papers are re-embedded. Use `--rebuild` for a full rebuild.
 - OpenAI embeddings cost a few cents per hundred pages.
 - Local embeddings are free but require ~500 MB for the transformer model.
