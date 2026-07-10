@@ -1,0 +1,18 @@
+#!/bin/bash
+# Add a paper to Papis and update the papis-ai semantic index.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+source "$PROJECT_ROOT/venv/bin/activate"
+export PAPIS_LIBRARY="${PAPIS_LIBRARY:-$PROJECT_ROOT/library}"
+export PAPIS_AI_INDEX_DIR="${PAPIS_AI_INDEX_DIR:-$PROJECT_ROOT/data/papis-ai}"
+export HF_TOKEN="${HF_TOKEN:-}"
+export TOKENIZERS_PARALLELISM=false
+
+./venv/bin/papis -c "$PROJECT_ROOT/papis.config" add "$@"
+ADD_STATUS=$?
+if [ $ADD_STATUS -ne 0 ]; then
+    echo "papis add failed (exit $ADD_STATUS); skipping index update." >&2
+    exit $ADD_STATUS
+fi
+
+./venv/bin/papis -c "$PROJECT_ROOT/papis.config" ai index

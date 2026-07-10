@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.whl
+
+# Virtual environment
+venv/
+.env
+*.env
+
+# Local data and library (user content, not source)
+data/
+library/
+tmp/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Model cache (sentence-transformers, etc.)
+*.safetensors
+models/
